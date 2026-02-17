@@ -1,16 +1,41 @@
 package handlers
 
 import (
-	"fmt"
 	"net/http"
+
+	"github.com/AlexG-SYS/lab3_AlexGuerra/internal/helpers"
 )
 
-// HomeHandler handles requests to the /home route
-func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Welcome to the Home Page!")
+// Use the Application struct from helpers as a receiver
+type Handler struct {
+	App *helpers.Application
 }
 
-// LoginHandler handles requests to the /login route
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Welcome to the Login Page!")
+func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
+	data := map[string]string{
+		"status":  "available",
+		"message": "Welcome to the Home Page!",
+	}
+	h.App.WriteJSON(w, http.StatusOK, data, nil)
+}
+
+func (h *Handler) LoginHandler(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+
+	err := h.App.ReadJSON(w, r, &input)
+	if err != nil {
+		h.App.ErrorJSON(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// Logic example: check if fields are missing
+	if input.Email == "" || input.Password == "" {
+		h.App.ErrorJSON(w, http.StatusUnprocessableEntity, "missing credentials")
+		return
+	}
+
+	h.App.WriteJSON(w, http.StatusOK, map[string]string{"message": "login successful"}, nil)
 }

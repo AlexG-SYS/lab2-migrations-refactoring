@@ -3,22 +3,19 @@ package routes
 import (
 	"net/http"
 
-	"github.com/AlexG-SYS/lab2_alex_guerra/internal/handlers"
-	"github.com/AlexG-SYS/lab2_alex_guerra/internal/middleware"
+	"github.com/AlexG-SYS/lab3_AlexGuerra/internal/handlers"
+	"github.com/AlexG-SYS/lab3_AlexGuerra/internal/helpers"
 )
 
-// SetupRoutes configures the HTTP routes and applies middleware
 func SetupRoutes() http.Handler {
+	app := &helpers.Application{}
+	h := &handlers.Handler{App: app}
+
 	mux := http.NewServeMux()
 
-	// Define your routes and handlers here
-	mux.HandleFunc("/", handlers.HomeHandler)
-	mux.HandleFunc("/home", handlers.HomeHandler)
-	mux.HandleFunc("/login", handlers.LoginHandler)
+	mux.HandleFunc("/", h.HomeHandler)
+	mux.HandleFunc("/home", h.HomeHandler)
+	mux.HandleFunc("/login", h.LoginHandler)
 
-	// Apply middleware
-	loggedMux := middleware.LoggingMiddleware(mux)
-	finalHandler := middleware.CustomResponseMiddleware(loggedMux)
-
-	return finalHandler
+	return mux
 }
